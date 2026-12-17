@@ -1,0 +1,49 @@
+Records, fields: 11127 12 Repairs: ['12224', '16914', '22128', '34889']
+Invalid dates: ['11/31/2000', '6/31/1982']
+Blank cells: 0 Repeated IDs: 0
+Zero counts by zero rating: average_rating  False  True 
+ratings_count               
+False           11046      0
+True               55     26
+Zero pages: 76
+Train/test rows and groups: 8891 2210 8199 2050
+       average_rating  num_pages  ratings_count  text_reviews_count      year
+count        8891.000   8891.000       8891.000            8891.000  8891.000
+mean            3.945    335.988      18389.926             550.743  2000.176
+std             0.299    239.683     115703.918            2669.744     8.212
+min             1.000      0.000          0.000               0.000  1900.000
+25%             3.780    192.000        109.500               9.000  1998.000
+50%             3.960    301.000        753.000              48.000  2003.000
+75%             4.140    416.000       5108.000             241.000  2005.000
+max             5.000   6576.000    4597666.000           94265.000  2020.000
+          size      mean
+numbered                
+0         6983  3.933645
+1         1908  3.984523
+language_code
+eng      7104
+en-US    1139
+spa       172
+en-GB     172
+fre       118
+Name: count, dtype: int64
+Median [ 0.22508  0.29921 -0.00363  0.00472]
+Basic ridge [0.22059 0.29358 0.03387 0.00418]
+Credits ridge [0.18554 0.26108 0.23613 0.0048 ]
+Full ridge [0.18658 0.26203 0.23031 0.00529]
+Full ridge 3 [0.18589 0.25897 0.24835 0.00516]
+Linear SVR [0.18399 0.25989 0.24313 0.00554]
+Linear SVR [0.17723496153988427, 0.24609006396162406, 0.2715099164303787] [0.22126696832579182, 0.2893281341846472, -0.0069706648658294235]
+              size      mean
+known_author                
+False          621  0.242651
+True          1589  0.151670
+               size      mean
+ratings_count                
+False          2079  0.168205
+True            131  0.320543
+0.7610859728506787 0.3919610028771789 3.3728419415867825 4.633170072732267
+   bookID                                                                                   title        authors  average_rating  ratings_count  prediction  error_abs  known_author
+8      13  The Ultimate Hitchhiker's Guide to the Galaxy (Hitchhiker's Guide to the Galaxy  #1-5)  Douglas Adams            4.38         249558    4.216919   0.163081          True
+14     23          Bryson's Dictionary of Troublesome Words: A Writer's Guide to Getting It Right    Bill Bryson            3.87           2088    4.046047   0.176047          True
+16     25       I'm a Stranger Here Myself: Notes on Returning to America After Twenty Years Away    Bill Bryson            3.90          49240    3.952098   0.052098          True

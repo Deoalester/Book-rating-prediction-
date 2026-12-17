@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folio | Book rating prediction</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f3eb;color:#133f38;margin:0;font:16px Arial,sans-serif}
+main{width:min(1060px,92%);margin:4vh auto}header,footer{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid #c9cabe;padding-bottom:18px}strong{font: bold 32px Georgia,serif}small{font:bold 11px Arial;letter-spacing:2px;text-transform:uppercase}
+h1{font:normal clamp(34px,4vw,55px) Georgia;margin:28px 0 8px;letter-spacing:-1px}p{line-height:1.55;margin:0 0 26px;color:#51655e}
+section,form{display:grid;grid-template-columns:1.45fr 1fr;gap:22px}
+form,aside{padding:32px;border-radius:16px}form{background:white;border:1px solid #deded3;grid-template-columns:1fr 1fr;gap:20px}
+label{font:bold 14px Arial;min-width:0}input{display:block;width:100%;margin-top:8px;padding:13px;border:1px solid #c6cfc9;border-radius:7px;font:16px Arial;color:#12382d;background:#fcfcf9}input:focus{outline:2px solid #378b78}
+.wide,footer{grid-column:1/-1}button{border:none;background:#125547;color:white;border-radius:8px;font:bold 16px Arial;padding:16px 22px;cursor:pointer}button:hover{background:#246e61}button[type=reset]{background:none;color:#47675e;text-decoration:underline}
+aside{background:#103f37;color:#fff9ed;display:flex;flex-direction:column;justify-content:space-between}aside small{color:#e9bf79}aside p{color:#d0dfd9;margin:12px 0 0;font-size:15px}
+output{font:76px Georgia}em{font:24px Georgia;color:#b9d1c6}#track{height:8px;background:#3c655b;border-radius:5px;margin:12px 0 20px;overflow:hidden}#bar{height:100%;background:#efbf72;width:0}#book{font:24px Georgia;overflow-wrap:anywhere}
+article{border-top:1px solid #53766d;padding-top:18px} @media(max-width:750px){section,form{grid-template-columns:1fr}form,aside{padding:22px}aside{gap:26px}header small{letter-spacing:1px}}
+</style>
+<main><header><strong>Folio.</strong><small>Book rating predictor</small></header>
+<h1>How might readers rate this book?</h1><p>Estimate the average rating from publication details. No reader reviews required.</p>
+<section><form>
+<label class="wide">Book title<input name="title" required maxlength="500" placeholder="Enter the full title"></label>
+<label class="wide">Author or contributors<input name="authors" required maxlength="500" placeholder="Separate names with /"></label>
+<label>Publisher<input name="publisher" required maxlength="500"></label>
+<label>Language code<input name="language_code" required placeholder="eng, fre, spa…" maxlength="12"></label>
+<label>Publication year<input name="year" type="number" min="1900" max="2030" required placeholder="1900–2030"></label>
+<label>Pages<input name="num_pages" type="number" min="0" max="10000" required placeholder="0 if unknown"></label>
+<footer><button>Predict rating &nbsp; →</button><button type="reset">Clear</button></footer></form>
+<aside aria-live="polite"><small>Predicted average</small><div><output>—</output><em> / 5 stars</em><div id="track"><div id="bar"></div></div><div id="book">Enter a book to begin</div></div>
+<article><small>Reading the estimate</small><p>On held-out books, the average absolute error was 0.18 stars. Estimates were less reliable for authors absent from training.</p></article></aside></section><details style="margin-top:24px"><summary style="cursor:pointer">Live prediction card</summary><img id="card" alt="Book details and estimate" style="width:100%"></details></main>
+<script>
+const form=document.querySelector('form'),score=document.querySelector('output'),book=document.querySelector('#book'),bar=document.querySelector('#bar')
+let version=0
+const details=document.querySelector("details"),card=document.querySelector("#card")
+let serial=0
+async function updateCard(){
+ const id=++serial
+ if(!details.open)return
+ const r=await fetch(score.textContent==="—"?"/preview":"/card",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(form)))})
+ const img=await r.blob()
+ if(r.ok&&id===serial){URL.revokeObjectURL(card.src);card.src=URL.createObjectURL(img)}
+}
+details.ontoggle=updateCard
+form.oninput=form.onreset=()=>{version++;score.textContent='—';bar.style.width='0';book.textContent='Enter a book to begin';setTimeout(updateCard,0)}
+form.onsubmit=async e=>{
+ e.preventDefault()
+ const data=Object.fromEntries(new FormData(form)),v=++version
+ try{
+ const r=await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const res=await r.json()
+ if(v!==version)return
+ if(!r.ok)throw Error(res.error)
+ score.textContent=res.rating.toFixed(2);bar.style.width=res.rating*20+'%';book.textContent=data.title;updateCard()
+ if(innerWidth<751)document.querySelector('aside').scrollIntoView({behavior:'smooth'})
+ }catch(err){if(v===version)book.textContent=err.message}
+}
+</script></html>
